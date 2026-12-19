@@ -82,4 +82,10 @@ config dhcp 'lan'
     option ra_default '0'
 ```
 
-Use LuCI's timed Save & Apply where available. Direct file edits require a separate backup and reload and do not inherit LuCI rollback. [Verify connectivity](../docs/verify.md) before treating the setup as complete.
+Use LuCI's timed Save & Apply where available. Direct file edits require a separate backup and reload and do not inherit LuCI rollback.
+
+## 5. Enable IPv6 in the GL.iNet admin panel
+
+Open **Network → IPv6**, enable IPv6, select **Native**, leave DNS on **Automatic** and click **Apply**. Allow about a minute for PPPoE and prefix delegation, then [verify both IP versions](../docs/verify.md).
+
+On the test router the global switch was off even though OpenWrt had a DHCPv6 client configured. The client logged `Network unreachable` while trying to send solicitations. Enabling IPv6 in the GL.iNet panel resolved this.

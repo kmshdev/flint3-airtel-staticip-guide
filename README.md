@@ -19,4 +19,6 @@ This guide covers a GL-BE9300 running GL.iNet's OpenWrt 23.05 build behind a bri
 
 Airtel declined the static IPv4 request during PPP negotiation. The router then saw ARP requests for the paid address on Ethernet. Assigning that address to `eth0` brought inbound test packets to the router. A source-bound HTTPS request via the Ethernet gateway showed the static public address while a regular request still showed the PPP address.
 
-That test used a temporary route to one destination. The permanent default route, LAN translation, IPv6 delegation and reboot recovery below still need validation on the target firmware. The secondary PPP path is selectable by source. Both paths share one fibre link and this setup provides no automatic failover.
+After applying the configuration, both the router and a Mac on the LAN reached the internet using the paid IPv4 address. The PPP IPv4 default stayed in table 13750. Both paths share one fibre link and this setup provides no automatic failover.
+
+With GL.iNet Native IPv6 enabled, `wan6` obtained a WAN /128 and a separate /64 over PPPoE. The router assigned the /64 to the LAN, and Cloudflare saw the Mac using an address from that prefix. Recovery after a reboot remains untested.
