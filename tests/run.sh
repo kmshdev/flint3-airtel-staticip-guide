@@ -3,12 +3,19 @@
 set -eu
 cd "$(dirname "$0")/.."
 for file in scripts/* tests/*.sh; do sh -n "$file"; done
+# Synthetic locally administered addresses. UCI and ip may use different case.
+mac_prefix=02:00:00:00:00
 uci() {
     case "$*" in
         'changes network') if [ "$scenario" = pending ]; then echo PRIVATE; fi ;;
         'changes firewall'|'changes dhcp') ;;
         '-q get network.wan.device'|'-q get network.modem.device') echo eth0 ;;
-        '-q get network.wan.macaddr') [ "$scenario" = mismatch ] || return 1; echo PRIVATE ;;
+        '-q get network.wan.macaddr')
+            case "$scenario" in
+                match) echo "$mac_prefix:AB" ;;
+                mismatch) echo "$mac_prefix:AC" ;;
+                *) return 1 ;;
+            esac ;;
         '-q get network.wan.proto') echo pppoe ;;
         '-q get network.wan6.device') echo @wan ;;
         '-q get network.wan6.proto') echo dhcpv6 ;;
@@ -20,7 +27,9 @@ uci() {
 }
 ip() {
     case "$*" in
-        'link show dev eth0') echo PRIVATE ;;
+        'link show dev eth0')
+            echo '4: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP'
+            echo "    link/ether $mac_prefix:ab" ;;
         '-4 -o addr show dev pppoe-wan') echo '1: pppoe-wan inet 198.51.100.8 peer PRIVATE' ;;
         '-4 rule show') if [ "$scenario" = conflict ]; then echo 'lookup 13750'; fi ;;
         '-4 route show table all') [ "$scenario" != error ] ;;
@@ -47,13 +56,14 @@ check() {
     phase=$1 scenario=$2 expected=$3 status=0
     output=$(set +e; set -- "$phase"; . ./scripts/check.sh 2>&1) || status=$?
     [ "$status" = "$expected" ] || { echo "failed $phase $scenario"; exit 1; }
-    case "$output" in *PRIVATE*|*192.0*|*198.51*|*2001:*|'') exit 1 ;; esac
+    case "$output" in *PRIVATE*|*"$mac_prefix"*|*192.0*|*198.51*|*2001:*|'') exit 1 ;; esac
     echo "PASS $phase $scenario"
 }
 check before ok 0
 check before pending 1
 check before conflict 1
 check before error 1
+check before match 0
 check before mismatch 1
 check after ok 0
 check after disabled 1
