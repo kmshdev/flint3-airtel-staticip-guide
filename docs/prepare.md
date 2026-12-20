@@ -2,6 +2,15 @@
 
 Connect a computer to the main LAN, preferably by cable. Keep local access to LuCI throughout the change. A WAN reload may interrupt internet access.
 
+## First sign-in
+
+1. Connect to a LAN port on your own Flint 3. Open the current LAN gateway in a fresh browser window (factory default `http://192.168.8.1`). Complete the language and admin password prompts on a new unit. On a configured router use the existing admin password. Stop if ownership or the device identity is uncertain.
+2. Open **System → Advanced Settings → Go To LuCI**. Sign in as `root` using the router admin password. If LuCI is unavailable, stop before making changes.
+3. For shell checks, open Terminal on the LAN computer and run `ssh root@192.168.8.1`, substituting your gateway. Verify the host key against a trusted record or local console before accepting it. Stop on a mismatch. Enter the password at the prompt. Keep remote WAN administration off.
+4. If starting from factory settings, first connect the bridged ONT to WAN. Under **Internet → Ethernet**, choose PPPoE and enter the ISP login locally. Confirm the router is online and a LAN client can browse. If PPP already works, leave it alone.
+
+Keep a local copy of this guide before reloading the WAN. Never post the archive, raw command output or login details.
+
 ## Check the physical handoff
 
 On the tested line the ONT handled the provider VLAN. Both IPoE and PPPoE worked on plain `eth0`. Leave the ONT, port MAC and tested MTU settings alone. If your router receives tagged frames, establish the correct device with your provider first.
