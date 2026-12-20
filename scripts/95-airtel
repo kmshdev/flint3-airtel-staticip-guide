@@ -1,0 +1,18 @@
+#!/bin/sh
+# procd can source handlers in a shared shell. Isolate state and never exit the parent.
+(
+    case "${INTERFACE-}" in wan|wan6|airtel4) ;; *) exit 0 ;; esac
+    case "${ACTION-}" in
+        ifup|ifdown|ifup-failed) event=$ACTION ;;
+        ifupdate)
+            # Ignore unrelated updates. A change is a hint to recheck after settling.
+            case "${IFUPDATE_PREFIXES-}:${IFUPDATE_ROUTES-}:${IFUPDATE_ADDRESSES-}" in
+                1:*) event=prefix-change ;;
+                *:1:*) event=route-change ;;
+                *:1) event=address-change ;;
+                *) exit 0 ;;
+            esac ;;
+        *) exit 0 ;;
+    esac
+    logger -t airtel-watch "$INTERFACE $event"
+) || :
