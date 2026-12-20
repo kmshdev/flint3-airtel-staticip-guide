@@ -1,0 +1,10 @@
+# Panel-first setup
+
+Complete [preparation](prepare.md) and keep the [UCI reference](../config/README.md) open. Use a wired LAN computer. LuCI versions expose different fields. If any required match or table is missing, discard pending edits and use the [shell path](shell.md) from the saved baseline. Never approximate a missing field.
+
+1. Under **Network → Firewall → Zones**, check the existing WAN zone against section 1. Confirm the modem network already covers the physical uplink. Stop if the uplink is in LAN or inbound exposure is unclear.
+2. In **Network → Interfaces → Add new interface**, choose Static address, name it `airtel4` and select the verified Ethernet device. Enter the paid address and /32 mask, clear **Bring up on boot**, leave gateway empty and assign the existing WAN firewall zone. Save pending changes only. Add the section 1 SNAT under **Firewall → NAT Rules** with the device and inverted destination intact. Check the pending diff and use timed **Save & Apply**. Keep the new interface stopped.
+3. In the router shell inspect `fw4 check`, `fw4 print` and `nft list chain inet fw4 srcnat_wan`. Confirm the exact matches and order in section 1 before continuing. If absent, keep the interface down and restore the baseline.
+4. Under **Network → Routing → Static IPv4 Routes**, add section 2’s default on `airtel4` with the gateway, preferred source, on-link flag and metric. In **Interfaces** set the interface metric, re-enable bring-up on boot and merge section 3 into WAN and WAN6. Use the IPv4 routing table field on WAN only. Keep the explicit DHCPv6 client on `@wan`. Avoid a second automatic client.
+5. Edit **LAN → Advanced Settings** and **DHCP Server → IPv6 Settings** using section 4. Review the pending changes together. Apply with the rollback timer, confirm local access and check the paid IPv4 from a client. If access drops, let rollback complete. Restore the original archive if the first stage also needs undoing.
+6. Use section 5 in the GL.iNet panel. [Verify](verify.md) before optional [DNS changes](dns.md).
