@@ -9,11 +9,20 @@ This guide covers a GL-BE9300 running GL.iNet's OpenWrt 23.05 build behind a bri
 | IPv6 | `wan6` | DHCPv6 prefix delegation over `@wan` |
 | ONT management | `modem` | Existing private address on `eth0` |
 
-## Setup order
+## Start here
 
-1. [Check the handoff and back up the router](docs/prepare.md).
-2. [Merge the Airtel settings into your existing configuration](config/README.md).
-3. [Verify both paths and recover if necessary](docs/verify.md).
+Use **Code → Download ZIP** and extract the folder, or clone this repository. Keep it open locally during the WAN change. The router needs a working PPPoE account, a separate static Ethernet allocation and local admin access. If Airtel assigns the paid address directly to PPP, stop here. This guide targets a different handoff.
+
+Choose one route through the guide. Both use the same [commented UCI reference](config/README.md). No installer runs and no credentials go into Git.
+
+| Stage | Panel first | Shell first |
+| --- | --- | --- |
+| 1 | [First login and private backup](docs/prepare.md) | [First login and private backup](docs/prepare.md) |
+| 2 | [LuCI and GL.iNet walkthrough](docs/panel.md) | [Local SSH walkthrough](docs/shell.md) |
+| 3 | [Check both paths and recovery](docs/verify.md) | [Check both paths and recovery](docs/verify.md) |
+| Optional | [Cloudflare and client privacy](docs/dns.md) | [Diagnostics and event logging](docs/diagnostics.md) |
+
+The mobile app covers DNS. The split IPv4 policy needs advanced settings. Both paths use a shell for safety checks and the GL.iNet panel for Native IPv6. See [what the tests establish](docs/evidence.md) before adapting this to another line.
 
 ## What worked on the test line
 

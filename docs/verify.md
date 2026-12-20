@@ -2,6 +2,8 @@
 
 ## Check both IPv4 paths
 
+Keep results private. The HTTPS checks contact Cloudflare and show real addresses. Use a client with curl and a router with curl, iproute2 and nftables. If a tool is missing, stop before changing the WAN and check firmware compatibility.
+
 On the router, inspect the default route, the rule for the current PPP address and the NAT rule order.
 
 ```sh
@@ -54,6 +56,10 @@ curl -6 --noproxy '*' -fsS --max-time 10 https://www.cloudflare.com/cdn-cgi/trac
 ```
 
 Expect the paid IPv4 and a public IPv6 address from the delegated prefix. A link-local IPv6 address alone does not confirm delegation. If the router succeeds but LAN IPv4 fails, check LAN forwarding and the explicit SNAT counter. Confirm ONT management remains reachable.
+
+## Optional checks
+
+Run the [redacted after check](diagnostics.md) and repeat the [DNS test](dns.md) if configured. A previous temporary ingress filter can block replies. Inspect `nft list tables` locally for stale test tables and review ownership before cleanup. Never flush the ruleset.
 
 ## Check persistence
 
